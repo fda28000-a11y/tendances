@@ -1,4 +1,4 @@
-"""Robot de la Machine à tendances. Tourne chaque semaine sur GitHub, sans clé et sans Claude.
+"""Robot de la Machine à tendances. Tourne chaque matin sur GitHub, sans clé et sans Claude.
 1. Compte combien la presse parle de chaque piste (GDELT, base ouverte).
 2. Cherche dans les Substacks de niche les pièces dont la grande presse ne parle pas encore.
 Écrit tout dans donnees.json, que le site lit."""
@@ -8,6 +8,8 @@ from email.utils import parsedate_to_datetime
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, 'donnees.json')
+BUDGET = 30 * 60     # secondes de questions à la presse par passage ; le reste attend le lendemain
+VALIDE = 6           # une mesure est refaite au bout de 6 jours
 PAUSE = 6            # GDELT demande au plus une question toutes les 5 secondes
 MAX_CANDIDATS = 30   # pièces nouvelles vérifiées dans la presse à chaque passage
 JOURS_NICHE = 120
@@ -40,10 +42,10 @@ def page(url, delai=60):
 
 # ---------- PRESSE ----------
 class Presse:
-    def __init__(self): self.echecs = 0; self.dernier = 0
+    def __init__(self): self.echecs = 0; self.dernier = 0; self.debut = time.time()
     def demander(self, termes):
         """Articles des 90 derniers jours, ou None si GDELT ne répond pas."""
-        if self.echecs >= 4: return None      # GDELT est en panne : on n'insiste pas
+        if self.echecs >= 4 or time.time() - self.debut > BUDGET: return None      # panne ou temps écoulé : on n'insiste pas
         q = ' OR '.join(f'"{t}"' for t in termes)
         q = (f'({q})' if len(termes) > 1 else q) + ' (fashion OR style OR trend OR outfit) sourcelang:english'
         url = 'https://api.gdeltproject.org/api/v2/doc/doc?' + urllib.parse.urlencode(
@@ -143,7 +145,9 @@ def passage(maintenant=None):
     try: ancien = json.load(open(SORTIE, encoding='utf-8'))
     except (OSError, ValueError): ancien = {}
     suivi, presse = dict(ancien.get('suivi', {})), Presse()
+    recent = (maintenant.date() - dt.timedelta(VALIDE)).isoformat()
     def suivre(cle, termes):
+        if suivi.get(cle, {}).get('date', '') > recent: return suivi[cle]      # déjà mesurée cette semaine
         art = presse.demander(termes)
         if art is None: return suivi.get(cle)          # panne : on garde la dernière mesure, avec sa date
         m = mesurer(art, maintenant); h = [x for x in suivi.get(cle, {}).get('histo', []) if x[0] != jour]
@@ -151,7 +155,7 @@ def passage(maintenant=None):
         return suivi[cle]
     posts, etat = lire_niche(reg['sources'], maintenant)
     connus = set()
-    for p in reg['pistes']:
+    for p in sorted(reg['pistes'], key=lambda p: suivi.get(p['id'], {}).get('date', '')):      # les plus anciennes d'abord
         suivre(p['id'], p['termes'])
         for t in p['termes']:
             mots = t.lower().replace('flip flop', 'flip-flop').split(); connus.add(' '.join(mots[:-1] + [singulier(mots[-1]) or mots[-1]]))
@@ -166,7 +170,7 @@ def passage(maintenant=None):
             dec.append(c)
         dec.sort(key=lambda c: (-(c['sources'] * 2 + c['posts']) + (c['presse']['grands'] * 2 if c['presse'] else 0), c['cle']))
     else: dec = ancien.get('decouvertes', [])           # aucune source lisible : on garde l'ancienne liste
-    frais = sum(s.get('date') == jour for s in suivi.values())
+    frais = sum(s.get('date', '') > recent for s in suivi.values())      # mesures de moins d'une semaine
     garde = {p['id'] for p in reg['pistes']} | {'d:' + c['cle'] for c in dec}
     limite = (maintenant.date() - dt.timedelta(180)).isoformat()
     suivi = {k: v for k, v in suivi.items() if k in garde or v.get('date', '') >= limite}
