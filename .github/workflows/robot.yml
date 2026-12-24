@@ -25,6 +25,9 @@ jobs:
           ref: main
       - name: Lancer le robot
         if: github.event_name != 'push'
+        env:
+          EBAY_ID: ${{ secrets.EBAY_ID }}
+          EBAY_SECRET: ${{ secrets.EBAY_SECRET }}
         run: python3 robot.py
       - name: Garder les mesures
         if: github.event_name != 'push'
