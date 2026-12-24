@@ -35,8 +35,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "Mesures du jour" && git pull --rebase && git push)
       - name: Préparer le site
         run: |
-          mkdir site && cp index.html site/
-          if [ -f donnees.json ]; then cp donnees.json site/; fi
+          mkdir site && cp index.html *.json site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
