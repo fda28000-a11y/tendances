@@ -37,7 +37,7 @@ nav a{color:var(--mut);text-decoration:none;min-height:56px;display:grid;place-i
 #tl table{width:100%;border-collapse:collapse;table-layout:fixed}#tl td{padding:0;border-bottom:1px solid var(--line);vertical-align:middle}
 #tl button{border:0;border-radius:0;background:none;width:100%;text-align:left;padding:10px 8px 10px 0;font-weight:600}
 #tl :is(td,th):nth-child(2){width:150px;font-size:14px;color:var(--mut)}#tl :is(td,th):nth-child(3){width:120px;font-size:14px;color:var(--mut)}#tl :is(td,th):nth-child(4){width:40px;text-align:right;font-weight:700}
-#tl .a td:nth-child(3){color:var(--ink);font-weight:700}#rs1{font-size:18px;margin:0 0 4px;max-width:40ch}
+#tl small{display:block;font-size:13px;font-weight:400;color:var(--mut)}#tl .a td:nth-child(3){color:var(--ink);font-weight:700}#rs1{font-size:18px;margin:0 0 4px;max-width:40ch}
 @media(max-width:600px){#tl :is(td,th):nth-child(2){display:none}#tl :is(td,th):nth-child(3){width:96px}nav a{font-size:14px}}
 #tl .vh th{height:0;padding:0;font-size:0;line-height:0;border:0}
 </style></head><body>
@@ -85,12 +85,16 @@ const srcs=a=>[...new Set(a.map(x=>x.src))];
 const mes=t=>{const m=RB?.suivi?.[t.rk||t.id];return m&&m.date&&(Date.now()-new Date(m.date+'T12:00:00'))/864e5<22?m:null};
 const SE={monte:'ça monte',baisse:'ça baisse',stable:'stable',silence:'presque personne n’en parle',partout:'on en parle partout'};
 const phr=m=>`${m.n>=250?'plus de 250':+m.n||0} article${m.n>1?'s':''} ce mois-ci${m.avant==null?'':' ('+(+m.avant||0)+' le mois d’avant)'}, ${+m.grands||0} grand${m.grands>1?'s':''} média${m.grands>1?'s':''} : ${SE[m.sens]||'mesuré'}`;
+const pts=a=>AV[a]?.[1]||0,dit=a=>AV[a]?AV[a][0].toLowerCase():'pas d’avis';
+function noter(t,avant){const h=t.ha=[...(t.ha||[])],d=loc();if(!h.length)h.push({d:'',a:avant||''});const z=h[h.length-1];if(z.d===d)h.pop();if(!h.length||h[h.length-1].a!==t.avis)h.push({d,a:t.avis});t.ha=h.length>1?h.slice(-20):[]}
+// dernier vrai changement d'avis, s'il date de moins de 60 jours
+function change(t){const h=t.ha||[],z=h[h.length-1],y=h[h.length-2];return z&&y&&y.a&&z.a!==y.a&&z.d&&(Date.now()-new Date(z.d+'T12:00:00'))/864e5<60?{de:y.a,a:z.a,d:z.d,pts:pts(z.a)-pts(y.a)}:null}
 function calc(t){const vi=vin(t.vi);let q=1,o=false,any=false;
  for(const k in R){const x=+t.r[k]||0;if(x){any=true;if(k!=='cycle')o=true;q*=1-R[k][1]*x/3}}
  if(vi){any=true;q*=1-.2*vi/3}
  const seul=any&&!o,pot=seul?0:1-q,rb=mes(t),gm=Math.max(+rb?.grands||0,srcs(lus(t,'grand')).length),o3=(+t.vu||0)/3,md=Math.min(1,gm/8),sat=Math.max(o3,.6*Math.max(o3,md)+.4*(o3+md)/2),code=pot*(1-sat)*100,sp=Math.max(0,Math.min(100,code+(AV[t.avis]?.[1]||0)));
  const cy=+t.r.cycle||0,df=+t.r.defile||0,man=cy>=3||cy&&df?'':cy?'un défilé':df?'un cycle':'un cycle et un défilé';
- let v=sat>=.6?'t':Math.round(sp)>=30?'a':Math.round(sp)>=18?'s':'x';if(v==='a'&&man)v='s';return{vi,seul,pot,sat,code,sp,man,v}}
+ let v=sat>=.6?'t':Math.round(sp)>=30?'a':Math.round(sp)>=18?'s':'x';const con=v==='a'&&!man&&t.avis==='non';if(v==='a'&&(man||con))v='s';return{con,vi,seul,pot,sat,code,sp,man,v}}
 const opt=(v,n=3)=>[...Array(n+1).keys()].map(i=>`<option ${i==(+v||0)?'selected':''}>${i}</option>`).join('');
 let PH={};fetch('photos.json',{cache:'no-store'}).then(x=>x.ok?x.json():null).then(x=>{if(x){PH=x;if(!$('top').hidden)draw()}}).catch(()=>{});
 const pins=t=>Array.isArray(t.ph)?t.ph:(PH[t.id]||[]);
@@ -104,7 +108,7 @@ function row(t){const i=E(t.id);return`<article data-id="${i}"><div class="h"><h
 <div class="ph" tabindex="0" role="group" aria-label="Photos de référence">${photos(t)}</div>
 <div class="o" role="group" aria-label="Ton avis">${Object.entries(AV).map(([k,a])=>`<button data-a="${k}">${a[0]}</button>`).join('')}</div>
 <details><summary>Détails</summary><div class="o"><button data-j>Noter dans le journal</button></div><p class="p" style="margin-top:14px">${E(t.pr||'Ajoute tes notes ci-dessous.')}</p>
-<p class="mut"><span class="c"></span> <span class="pre"></span></p><h3>Mes photos</h3><label for="${i}-ph">Lien d’une épingle Pinterest<input id="${i}-ph" data-phl autocomplete="off" placeholder="https://www.pinterest.com/pin/…"></label><div class="o" style="margin-top:8px"><button data-pha>Ajouter la photo</button><button data-phx>Retirer la dernière</button></div><p class="mut phm" role="status"></p><h3>Notes de 0 à 3</h3><div class="g">${Object.entries(R).map(([k,r])=>`<label for="${i}-${k}">${r[0]}<select id="${i}-${k}" data-r="${k}">${opt(t.r[k])}</select></label>`).join('')}
+<p class="mut avh"></p><p class="mut"><span class="c"></span> <span class="pre"></span></p><h3>Mes photos</h3><label for="${i}-ph">Lien d’une épingle Pinterest<input id="${i}-ph" data-phl autocomplete="off" placeholder="https://www.pinterest.com/pin/…"></label><div class="o" style="margin-top:8px"><button data-pha>Ajouter la photo</button><button data-phx>Retirer la dernière</button></div><p class="mut phm" role="status"></p><h3>Notes de 0 à 3</h3><div class="g">${Object.entries(R).map(([k,r])=>`<label for="${i}-${k}">${r[0]}<select id="${i}-${k}" data-r="${k}">${opt(t.r[k])}</select></label>`).join('')}
 <label for="${i}-sa">Saison<select id="${i}-sa" data-sa>${Object.entries(SA).map(([k,x])=>`<option value="${k}" ${k===(t.sa||'tout')?'selected':''}>${x[0]}</option>`).join('')}</select></label><label for="${i}-des">Pas avant<input id="${i}-des" type="month" data-des value="${E(t.des)}"></label>
 <label for="${i}-vu">Je le vois déjà (3 = partout)<select id="${i}-vu" data-vu>${opt(t.vu)}</select></label></div>
 <h3>Présence Pinterest</h3><p class="p">${E(t.pt||'Rien vu dans tes tableaux pour l’instant.')}</p><div class="g"><label for="${i}-pi">De 0 à 3, sans effet sur le score<select id="${i}-pi" data-pi>${opt(t.pi)}</select></label></div>
@@ -112,8 +116,8 @@ function row(t){const i=E(t.id);return`<article data-id="${i}"><div class="h"><h
 <div class="g">${[['n','Nombre d’annonces'],['p','Prix courant (€)'],['w','Prix neuf (€)'],['f','Favoris en général']].map(([k,l])=>`<label for="${i}-v${k}">${l}<input id="${i}-v${k}" data-vi="${k}" inputmode="decimal" autocomplete="off" value="${E(t.vi?.[k])}"></label>`).join('')}</div>
 <p class="vn"></p><button data-keep>Garder ce relevé</button><ul class="hi"></ul></div></details></article>`}
 function patch(id){const el=document.querySelector(`article[data-id="${CSS.escape(id)}"]`),t=S[id];if(!el||!t)return;const c=calc(t),q=s=>el.querySelector(s),set=(e,v)=>{if(e&&e!==document.activeElement&&e.value!==String(v??''))e.value=v??''};
- const w=quand(t),m=mes(t);q('.v').textContent=V[c.v]+(c.v==='t'?'':w.now?'':', dès '+w.txt)+(c.v==='t'?'':c.seul?', il manque une raison qui confirme':c.man?', il manque '+c.man:'');q('.n').textContent=Math.round(c.sp);
- q('.c').textContent='Score du code : '+Math.round(c.code)+', avec ton avis : '+Math.round(c.sp)+'.';{const L=lus(t),e=RB?.suivi?.[t.rk||t.id]?.ebay,h=e?.histo||[],a=h[0],z=h[h.length-1];q('.pre').textContent=(m&&m.n!=null?'Presse : '+phr(m)+'. ':'')+(L.length?'Lu dans : '+srcs(L).join(', ')+'. ':'')+(z?`eBay : ${z[1]} annonces d’occasion, prix médian ${z[2]} $`+(h.length>1&&a[2]?`, prix ${z[2]>=a[2]?'+':'−'}${Math.abs(Math.round((z[2]/a[2]-1)*100))} % depuis le ${jour(a[0])}`:'')+'.':'')}set(q('[data-sa]'),t.sa||'tout');set(q('[data-des]'),t.des||'');
+ const w=quand(t),m=mes(t);q('.v').textContent=V[c.v]+(c.v==='t'?'':w.now?'':', dès '+w.txt)+(c.v==='t'?'':c.seul?', il manque une raison qui confirme':c.man?', il manque '+c.man:c.con?', le code y croit mais pas toi':'');q('.n').textContent=Math.round(c.sp);
+ q('.avh').textContent=(t.ha||[]).length>1?'Tes avis : '+t.ha.map(x=>dit(x.a)+(x.d?' ('+jour(x.d)+')':'')).join(', puis ')+'.':'';q('.c').textContent='Score du code : '+Math.round(c.code)+', avec ton avis : '+Math.round(c.sp)+'.';{const L=lus(t),e=RB?.suivi?.[t.rk||t.id]?.ebay,h=e?.histo||[],a=h[0],z=h[h.length-1];q('.pre').textContent=(m&&m.n!=null?'Presse : '+phr(m)+'. ':'')+(L.length?'Lu dans : '+srcs(L).join(', ')+'. ':'')+(z?`eBay : ${z[1]} annonces d’occasion, prix médian ${z[2]} $`+(h.length>1&&a[2]?`, prix ${z[2]>=a[2]?'+':'−'}${Math.abs(Math.round((z[2]/a[2]-1)*100))} % depuis le ${jour(a[0])}`:'')+'.':'')}set(q('[data-sa]'),t.sa||'tout');set(q('[data-des]'),t.des||'');
  el.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===t.avis));
  
  el.querySelectorAll('[data-r]').forEach(e=>set(e,+t.r[e.dataset.r]||0));set(q('[data-vu]'),+t.vu||0);set(q('[data-pi]'),+t.pi||0);el.querySelectorAll('[data-vi]').forEach(e=>set(e,t.vi[e.dataset.vi]));
@@ -124,7 +128,7 @@ const garde=(t,c)=>mom==='tout'||(c.v==='a'||c.v==='s')&&quand(t).now===(mom==='
 function draw(){const a=Object.values(S).filter(t=>cat==='Toutes'||t.cat===cat).map(t=>[t,calc(t)]).filter(x=>garde(...x)).sort((x,y)=>mom==='tard'&&quand(x[0]).n-quand(y[0]).n||(x[1].v==='t')-(y[1].v==='t')||y[1].sp-x[1].sp);
  io.disconnect();$('l').innerHTML=a.map(x=>row(x[0])).join('')||'<p class="p">Rien ici pour l’instant.</p>';a.forEach(x=>patch(x[0].id));document.querySelectorAll('.ph').forEach(x=>io.observe(x))}
 function tabs(){$('mo').innerHTML=Object.entries(MOM).map(([k,x])=>`<button data-m="${k}" aria-pressed="${k===mom}">${x}</button>`).join('');$('f').innerHTML=['Toutes',...CAT].map(c=>`<option value="${c}" ${c===cat?'selected':''}>${c==='Toutes'?'Toutes les catégories':c}</option>`).join('')}
-const pack=t=>JSON.parse(JSON.stringify({...(Array.isArray(t.ph)?{ph:t.ph}:{}),rk:t.rk||'',nom:t.nom,cat:t.cat,r:t.r,vu:+t.vu||0,sa:t.sa||'tout',des:t.des||'',pi:+t.pi||0,pt:t.pt||'',avis:t.avis||'',vi:t.vi||{},h:t.h||[],pr:t.pr||'',q:t.q||''}));
+const pack=t=>JSON.parse(JSON.stringify({...(Array.isArray(t.ph)?{ph:t.ph}:{}),...(t.ha?.length?{ha:t.ha}:{}),rk:t.rk||'',nom:t.nom,cat:t.cat,r:t.r,vu:+t.vu||0,sa:t.sa||'tout',des:t.des||'',pi:+t.pi||0,pt:t.pt||'',avis:t.avis||'',vi:t.vi||{},h:t.h||[],pr:t.pr||'',q:t.q||''}));
 const say=m=>$('st').textContent=m;
 function local(){try{localStorage.setItem('spill-machine',JSON.stringify(S));localStorage.setItem('spill-journal',JSON.stringify(J))}catch{}}
 async function save(id){local();dirty.add(id);if(!db||!ok){say('Gardé sur cet appareil seulement pour l’instant.');return}
@@ -135,7 +139,7 @@ $('l').addEventListener('click',e=>{const el=e.target.closest('article'),b=e.tar
  if('j'in b.dataset){opts(id);location.hash='journal';return}
  if('pha'in b.dataset||'phx'in b.dataset){const x=el.querySelector('[data-phl]'),m=el.querySelector('.phm'),L=[...pins(t)];if('pha'in b.dataset){const p=lire(x.value);if(!p){m.textContent=/pin\.it/.test(x.value)?'Ouvre ce lien court dans ton navigateur, puis copie la longue adresse.':'Colle l’adresse complète d’une épingle.';return}if(!L.includes(p))L.unshift(p);x.value='';m.textContent='Photo ajoutée.'}else{if(!L.length)return;L.pop();m.textContent='Photo retirée.'}
   t.ph=L;const g=el.querySelector('.ph');g.innerHTML=photos(t);bati(g);save(id);return}
- if(b.dataset.a)t.avis=t.avis===b.dataset.a?'':b.dataset.a;
+ if(b.dataset.a){const av=t.avis;t.avis=av===b.dataset.a?'':b.dataset.a;noter(t,av)}
  else if('keep'in b.dataset){if(num(t.vi.n)===null||num(t.vi.p)===null)return;t.h=[...(t.h||[]),{d:new Date().toLocaleDateString('fr-FR'),n:t.vi.n,p:t.vi.p,f:t.vi.f||''}].slice(-24)}
  patch(id);save(id)});
 $('l').addEventListener('change',e=>{const id=e.target.closest('article')?.dataset.id,t=S[id],x=e.target;if(!t)return;
@@ -219,10 +223,10 @@ fetch('idees.json').then(x=>x.ok?x.json():[]).then(x=>{ID=x;if(!$('idees').hidde
 fetch('reglages.json').then(x=>x.ok?x.json():null).then(x=>{(x?.pistes||[]).forEach(p=>TERMES[p.id]=p.termes)}).catch(()=>{});
 // Tableau : tout par ordre d'arrivée
 function tdraw(){const d=new Date(),n0=d.getFullYear()*12+d.getMonth()+1,T=Object.values(S).map(t=>[t,calc(t),quand(t)]),F=T.filter(x=>x[1].v==='a'||x[1].v==='s'),G={};
- for(const[t,c,w]of F)(G[w.n]??=[]).push({id:t.id,nom:t.nom,cat:t.cat,et:V[c.v],a:c.v==='a',s:Math.round(c.sp)});
+ for(const[t,c,w]of F)(G[w.n]??=[]).push({ch:change(t),id:t.id,nom:t.nom,cat:t.cat,et:V[c.v],a:c.v==='a',s:Math.round(c.sp)});
  for(const x of Object.values(J)){if(x.sup||x.res||!/^\d{4}-\d\d/.test(x.ech||''))continue;const[y,m]=x.ech.split('-').map(Number);(G[Math.max(n0,y*12+m)]??=[]).push({j:1,nom:x.nom,cat:'Journal',et:'À vérifier',s:''})}
  const nom=n=>{const y=Math.floor((n-1)/12),m=MO[(n-1)%12];return n===n0?'Maintenant':m[0].toUpperCase()+m.slice(1)+' '+y},k=Object.keys(G).map(Number).sort((a,b)=>a-b);
- $('tl').innerHTML=k.map(n=>`<h3 id="m${n}">${nom(n)}</h3><table aria-labelledby="m${n}"><thead class="vh"><tr><th>Piste</th><th>Catégorie</th><th>État</th><th>Score</th></tr></thead><tbody>${G[n].sort((a,b)=>(a.j||0)-(b.j||0)||b.a-a.a||b.s-a.s).map(x=>`<tr class="${x.a?'a':''}"><td><button ${x.j?'data-jo':`data-t="${E(x.id)}"`}>${E(x.nom)}</button></td><td>${E(x.cat)}</td><td>${x.et}</td><td>${x.s}</td></tr>`).join('')}</tbody></table>`).join('');
+ $('tl').innerHTML=k.map(n=>`<h3 id="m${n}">${nom(n)}</h3><table aria-labelledby="m${n}"><thead class="vh"><tr><th>Piste</th><th>Catégorie</th><th>État</th><th>Score</th></tr></thead><tbody>${G[n].sort((a,b)=>(a.j||0)-(b.j||0)||b.a-a.a||b.s-a.s).map(x=>`<tr class="${x.a?'a':''}"><td><button ${x.j?'data-jo':`data-t="${E(x.id)}"`}>${E(x.nom)}${x.ch?`<small>${x.ch.pts<0?'↓':'↑'} Tu as changé d’avis : ${E(dit(x.ch.a))}</small>`:''}</button></td><td>${E(x.cat)}</td><td>${x.et}</td><td>${x.s}</td></tr>`).join('')}</tbody></table>`).join('');
  const a=F.filter(x=>x[1].v==='a').length,s=F.length-a,p=F.filter(x=>x[2].n>n0&&x[1].v==='a').sort((x,y)=>x[2].n-y[2].n||y[1].sp-x[1].sp)[0],z=T.length-F.length,tl=x=>x>1?'s':'';
  $('rs1').innerHTML=`<b>${a}</b> à annoncer, <b>${s}</b> à surveiller.${p?` Prochaine : <b>${E(p[0].nom)}</b>, ${E(p[2].txt)}.`:''}`;
  $('rs2').textContent=`Le mois, c’est quand commencer à en parler.${z?` ${z} piste${tl(z)} trop faible${tl(z)} ou trop tard ne ${z>1?'sont':'est'} pas affichée${tl(z)}.`:''}`}
@@ -247,6 +251,7 @@ function go(reste){const h=TABS.includes(location.hash.slice(1))?location.hash.s
 addEventListener('hashchange',go);
 try{const x=JSON.parse(localStorage.getItem('spill-journal')||'null');if(x)Object.assign(J,x)}catch{}
 try{const x=JSON.parse(localStorage.getItem('spill-machine')||'null');if(x)for(const k in x)merge(k,x[k])}catch{}
+for(const d of D){const t=S[d.id];if(t&&!t.ha&&d.avis&&t.avis&&t.avis!==d.avis)t.ha=[{d:'',a:d.avis},{d:loc(),a:t.avis}]}local();
 tabs();go();
 const tm=setTimeout(()=>{if(!ok)say('Pas de synchronisation pour l’instant : tes avis restent sur cet appareil.')},10000);
 (async()=>{try{db=await window.claude?.use?.('db')}catch{}if(!db){clearTimeout(tm);say('Tes avis sont gardés sur cet appareil.');return}
