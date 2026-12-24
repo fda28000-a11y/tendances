@@ -178,6 +178,6 @@ def passage(maintenant=None):
         json.dump({'passage': jour, 'presse_ok': frais, 'sources': etat, 'suivi': suivi, 'decouvertes': dec}, f, ensure_ascii=False, indent=1)
     os.replace(SORTIE + '.tmp', SORTIE)
     print(f"{jour} : {frais} mesures de presse, {len(posts)} articles de niche, {len(dec)} découvertes")
-    if not frais and not posts: sys.exit('Aucune source n\'a répondu.')
+    if not frais and not posts: print('Aucune source n\'a répondu : nouvel essai demain.')
 
 if __name__ == '__main__': passage()
