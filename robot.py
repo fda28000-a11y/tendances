@@ -1,8 +1,9 @@
 """Robot de la Machine à tendances. Tourne chaque matin sur GitHub, sans clé et sans Claude.
 1. Compte combien la presse parle de chaque piste (GDELT, base ouverte).
 2. Cherche dans les Substacks de niche les pièces dont la grande presse ne parle pas encore.
+3. Relève les annonces d'occasion sur eBay, si les clés EBAY_ID et EBAY_SECRET sont dans les secrets du dépôt.
 Écrit tout dans donnees.json, que le site lit."""
-import collections, datetime as dt, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, collections, datetime as dt, html, json, os, re, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
@@ -82,6 +83,34 @@ def mesurer(articles, maintenant):
     else: sens = 'stable'
     return {'n': n, 'avant': avant, 'grands': len(grands), 'sens': sens}
 
+# ---------- EBAY (accès officiel, Browse API) ----------
+def ebay(pistes, suivi, jour):
+    ident, secret = os.environ.get('EBAY_ID', '').strip(), os.environ.get('EBAY_SECRET', '').strip()
+    if not ident or not secret: return 'pas branché'
+    def demander(url, entetes, donnees=None):
+        with urllib.request.urlopen(urllib.request.Request(url, data=donnees, headers=entetes), timeout=60) as h: return json.loads(h.read())
+    try:
+        cle = demander('https://api.ebay.com/identity/v1/oauth2/token',
+                       {'Authorization': 'Basic ' + base64.b64encode(f'{ident}:{secret}'.encode()).decode(), 'Content-Type': 'application/x-www-form-urlencoded'},
+                       urllib.parse.urlencode({'grant_type': 'client_credentials', 'scope': 'https://api.ebay.com/oauth/api_scope'}).encode())['access_token']
+    except Exception as e: print('  ebay : connexion refusée,', type(e).__name__, getattr(e, 'code', ''), file=sys.stderr); return 'connexion refusée'
+    ok = 0
+    for p in pistes:
+        total, prix = 0, []
+        try:
+            for t in p['termes']:
+                # catégorie 11450 : vêtements, chaussures et accessoires
+                d = demander('https://api.ebay.com/buy/browse/v1/item_summary/search?' + urllib.parse.urlencode(
+                    {'q': t, 'category_ids': '11450', 'filter': 'conditions:{USED}', 'limit': 200}),
+                    {'Authorization': 'Bearer ' + cle, 'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US'})
+                total += int(d.get('total', 0))
+                prix += [float(i['price']['value']) for i in d.get('itemSummaries', []) if i.get('price', {}).get('currency') == 'USD']
+                time.sleep(.3)
+        except Exception as e: print('  ebay :', p['id'], '->', str(e)[:100], file=sys.stderr); continue
+        s = suivi.setdefault(p['id'], {}); h = [x for x in s.get('ebay', {}).get('histo', []) if x[0] != jour]
+        s['ebay'] = {'histo': (h + [[jour, total, round(statistics.median(prix)) if prix else None]])[-120:]}; ok += 1
+    return f'{ok} pistes relevées'
+
 # ---------- NICHE ----------
 def texte(x): return html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' . ', re.sub(r'(?s)<(script|style).*?</\1>', ' ', x or ''))))
 def lire_niche(sources, maintenant):
@@ -149,10 +178,11 @@ def passage(maintenant=None):
     def suivre(cle, termes):
         if suivi.get(cle, {}).get('date', '') > recent: return suivi[cle]      # déjà mesurée cette semaine
         art = presse.demander(termes)
-        if art is None: return suivi.get(cle)          # panne : on garde la dernière mesure, avec sa date
+        if art is None: return suivi.get(cle) if 'n' in suivi.get(cle, {}) else None          # panne : on garde la dernière mesure, avec sa date
         m = mesurer(art, maintenant); h = [x for x in suivi.get(cle, {}).get('histo', []) if x[0] != jour]
-        suivi[cle] = {**m, 'date': jour, 'histo': (h + [[jour, m['n'], m['grands']]])[-60:]}
+        suivi[cle] = {**({'ebay': suivi[cle]['ebay']} if 'ebay' in suivi.get(cle, {}) else {}), **m, 'date': jour, 'histo': (h + [[jour, m['n'], m['grands']]])[-60:]}
         return suivi[cle]
+    etat_ebay = ebay(reg['pistes'], suivi, jour); print('ebay :', etat_ebay)
     posts, etat = lire_niche(reg['sources'], maintenant)
     connus = set()
     for p in sorted(reg['pistes'], key=lambda p: suivi.get(p['id'], {}).get('date', '')):      # les plus anciennes d'abord
@@ -175,7 +205,7 @@ def passage(maintenant=None):
     limite = (maintenant.date() - dt.timedelta(180)).isoformat()
     suivi = {k: v for k, v in suivi.items() if k in garde or v.get('date', '') >= limite}
     with open(SORTIE + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump({'passage': jour, 'presse_ok': frais, 'sources': etat, 'suivi': suivi, 'decouvertes': dec}, f, ensure_ascii=False, indent=1)
+        json.dump({'passage': jour, 'presse_ok': frais, 'ebay': etat_ebay, 'sources': etat, 'suivi': suivi, 'decouvertes': dec}, f, ensure_ascii=False, indent=1)
     os.replace(SORTIE + '.tmp', SORTIE)
     print(f"{jour} : {frais} mesures de presse, {len(posts)} articles de niche, {len(dec)} découvertes")
     if not frais and not posts: print('Aucune source n\'a répondu : nouvel essai demain.')
