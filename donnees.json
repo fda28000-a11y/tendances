@@ -1,0 +1,72 @@
+{
+ "passage": "2026-12-25",
+ "presse_ok": 2,
+ "ebay": "pas branché",
+ "sources": [
+  {
+   "source": "https://catalog21.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://styleanalytics.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://itscritical.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://semisustainable.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://fashionofculture.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://systemmagazine.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://plusside.substack.com/feed",
+   "erreur": "HTTPError"
+  },
+  {
+   "source": "https://fashionrelated.substack.com/feed",
+   "erreur": "HTTPError"
+  }
+ ],
+ "suivi": {
+  "stan-smith": {
+   "n": 0,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-25",
+   "histo": [
+    [
+     "2026-12-25",
+     0,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "chaussures-a-boucles-multiples": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-25",
+   "histo": [
+    [
+     "2026-12-25",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  }
+ },
+ "decouvertes": []
+}
