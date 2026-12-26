@@ -1,6 +1,6 @@
 {
- "passage": "2026-12-25",
- "presse_ok": 2,
+ "passage": "2026-12-26",
+ "presse_ok": 7,
  "ebay": "pas branché",
  "sources": [
   {
@@ -61,6 +61,81 @@
    "histo": [
     [
      "2026-12-25",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "talons-compenses": {
+   "n": 0,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-26",
+   "histo": [
+    [
+     "2026-12-26",
+     0,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "mini-sac-a-dos-en-nylon": {
+   "n": 1,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-26",
+   "histo": [
+    [
+     "2026-12-26",
+     1,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "sac-objet-bijou": {
+   "n": 0,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-26",
+   "histo": [
+    [
+     "2026-12-26",
+     0,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "sac-bourse-a-cordon": {
+   "n": 0,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-26",
+   "histo": [
+    [
+     "2026-12-26",
+     0,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "chaussettes-ouvertes-avec-tongs": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-26",
+   "histo": [
+    [
+     "2026-12-26",
      0,
      0
     ]
