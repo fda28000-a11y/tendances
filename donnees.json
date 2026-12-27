@@ -1,6 +1,6 @@
 {
- "passage": "2026-12-26",
- "presse_ok": 7,
+ "passage": "2026-12-27",
+ "presse_ok": 16,
  "ebay": "pas branché",
  "sources": [
   {
@@ -136,6 +136,141 @@
    "histo": [
     [
      "2026-12-26",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "chaussures-jazz": {
+   "n": 0,
+   "avant": 1,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "chloe-drew": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "gucci-dionysus": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "bagues-d-orteil": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "broches-connectees": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "foulard-a-la-taille": {
+   "n": 2,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     2,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "ceinture-de-smoking": {
+   "n": 1,
+   "avant": 4,
+   "grands": 4,
+   "sens": "stable",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     1,
+     4
+    ]
+   ],
+   "niche": 0
+  },
+  "vert-de-gris": {
+   "n": 0,
+   "avant": 1,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "couleurs-sombres-en-ete": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-27",
+   "histo": [
+    [
+     "2026-12-27",
      0,
      0
     ]
