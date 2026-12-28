@@ -1,6 +1,6 @@
 {
- "passage": "2026-12-27",
- "presse_ok": 16,
+ "passage": "2026-12-28",
+ "presse_ok": 22,
  "ebay": "pas branché",
  "sources": [
   {
@@ -271,6 +271,96 @@
    "histo": [
     [
      "2026-12-27",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "derbies-transparentes": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-28",
+   "histo": [
+    [
+     "2026-12-28",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "bottines-chaussettes": {
+   "n": 0,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-28",
+   "histo": [
+    [
+     "2026-12-28",
+     0,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "sac-en-filet": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-28",
+   "histo": [
+    [
+     "2026-12-28",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "sac-a-double-anse": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-28",
+   "histo": [
+    [
+     "2026-12-28",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "ceintures-empilees": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-28",
+   "histo": [
+    [
+     "2026-12-28",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "cravate-denouee": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-28",
+   "histo": [
+    [
+     "2026-12-28",
      0,
      0
     ]
