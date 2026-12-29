@@ -1,6 +1,6 @@
 {
- "passage": "2026-12-28",
- "presse_ok": 22,
+ "passage": "2026-12-29",
+ "presse_ok": 28,
  "ebay": "pas branché",
  "sources": [
   {
@@ -363,6 +363,96 @@
      "2026-12-28",
      0,
      0
+    ]
+   ],
+   "niche": 0
+  },
+  "bleu-lumineux": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-29",
+   "histo": [
+    [
+     "2026-12-29",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "trench-coupe-en-morceaux": {
+   "n": 0,
+   "avant": 0,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-29",
+   "histo": [
+    [
+     "2026-12-29",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "imprime-anguille": {
+   "n": 0,
+   "avant": 0,
+   "grands": 1,
+   "sens": "silence",
+   "date": "2026-12-29",
+   "histo": [
+    [
+     "2026-12-29",
+     0,
+     1
+    ]
+   ],
+   "niche": 0
+  },
+  "metal-oxyde": {
+   "n": 0,
+   "avant": 3,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-29",
+   "histo": [
+    [
+     "2026-12-29",
+     0,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "dentelle-doree-fanee": {
+   "n": 1,
+   "avant": 1,
+   "grands": 0,
+   "sens": "silence",
+   "date": "2026-12-29",
+   "histo": [
+    [
+     "2026-12-29",
+     1,
+     0
+    ]
+   ],
+   "niche": 0
+  },
+  "turquoise": {
+   "n": 27,
+   "avant": 16,
+   "grands": 7,
+   "sens": "monte",
+   "date": "2026-12-29",
+   "histo": [
+    [
+     "2026-12-29",
+     27,
+     7
     ]
    ],
    "niche": 0
