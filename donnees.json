@@ -1,6 +1,6 @@
 {
- "passage": "2026-12-29",
- "presse_ok": 28,
+ "passage": "2026-12-30",
+ "presse_ok": 29,
  "ebay": "pas branché",
  "sources": [
   {
@@ -453,6 +453,21 @@
      "2026-12-29",
      27,
      7
+    ]
+   ],
+   "niche": 0
+  },
+  "vert-menthe": {
+   "n": 9,
+   "avant": 6,
+   "grands": 3,
+   "sens": "monte",
+   "date": "2026-12-30",
+   "histo": [
+    [
+     "2026-12-30",
+     9,
+     3
     ]
    ],
    "niche": 0
